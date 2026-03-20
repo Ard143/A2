@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Todo App – Docker & Kubernetes Assignment</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', Arial, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      color: #e0e0e0;
+    }
+    header {
+      background: rgba(255,255,255,0.05);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 20px 40px;
+      text-align: center;
+    }
+    header h1 { font-size: 2rem; color: #4fc3f7; }
+    header p { color: #90caf9; margin-top: 4px; font-size: 0.9rem; }
+    .badges { display: flex; gap: 8px; justify-content: center; margin-top: 10px; flex-wrap: wrap; }
+    .badge {
+      background: rgba(79,195,247,0.2);
+      border: 1px solid #4fc3f7;
+      color: #4fc3f7;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .container { max-width: 700px; margin: 40px auto; padding: 0 20px; }
+
+    .card {
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px;
+      padding: 28px;
+      margin-bottom: 24px;
+      backdrop-filter: blur(8px);
+    }
+    .card h2 { color: #81d4fa; margin-bottom: 16px; font-size: 1.1rem; }
+
+    .input-row { display: flex; gap: 10px; }
+    .input-row input {
+      flex: 1;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+    }
+    .input-row input::placeholder { color: #aaa; }
+    .input-row input:focus { border-color: #4fc3f7; }
+
+    button {
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #0288d1, #4fc3f7);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    button:hover { opacity: 0.85; }
+    button.danger {
+      background: linear-gradient(135deg, #c62828, #ef5350);
+      padding: 6px 12px;
+      font-size: 0.8rem;
+    }
+    button.load-btn {
+      background: linear-gradient(135deg, #1565c0, #42a5f5);
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    #status-bar {
+      padding: 10px 16px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      font-size: 0.85rem;
+      background: rgba(79,195,247,0.1);
+      border: 1px solid rgba(79,195,247,0.3);
+      color: #4fc3f7;
+      display: none;
+    }
+
+    #todo-list { list-style: none; }
+    #todo-list li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      transition: background 0.2s;
+    }
+    #todo-list li:hover { background: rgba(255,255,255,0.1); }
+    #todo-list li span { font-size: 1rem; }
+    #todo-list li .meta { font-size: 0.75rem; color: #aaa; margin-left: 8px; }
+
+    .empty-state { text-align: center; color: #aaa; padding: 30px; }
+
+    .arch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+    .arch-box {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+    .arch-box .icon { font-size: 2rem; }
+    .arch-box .name { font-size: 0.85rem; color: #81d4fa; margin-top: 6px; font-weight: 600; }
+    .arch-box .tech { font-size: 0.75rem; color: #aaa; margin-top: 3px; }
+    .arrow { display: flex; align-items: center; justify-content: center; color: #4fc3f7; font-size: 1.5rem; }
+
+    @media(max-width:480px) {
+      .arch-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🐳 Todo App</h1>
+  <p>Assignment 2 – Containerization & Deployment</p>
+  <div class="badges">
+    <span class="badge">Docker</span>
+    <span class="badge">Docker Compose</span>
+    <span class="badge">Kubernetes</span>
+    <span class="badge">MongoDB</span>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Architecture Overview -->
+  <div class="card">
+    <h2>🏗️ Application Architecture</h2>
+    <div class="arch-grid">
+      <div class="arch-box">
+        <div class="icon">🌐</div>
+        <div class="name">Frontend</div>
+        <div class="tech">Nginx (Port 80)</div>
+      </div>
+      <div class="arrow">→</div>
+      <div class="arch-box">
+        <div class="icon">⚙️</div>
+        <div class="name">Backend</div>
+        <div class="tech">Node.js / Express (Port 4000)</div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:10px;color:#4fc3f7;font-size:1.2rem;">↓</div>
+    <div style="max-width:200px;margin:0 auto;">
+      <div class="arch-box" style="margin-top:4px;">
+        <div class="icon">🍃</div>
+        <div class="name">Database</div>
+        <div class="tech">MongoDB (Port 27017)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Todo -->
+  <div class="card">
+    <h2>➕ Add a New Todo</h2>
+    <div class="input-row">
+      <input type="text" id="new-todo" placeholder="Enter a task..." />
+      <button onclick="addTodo()">Add</button>
+    </div>
+  </div>
+
+  <!-- Todo List -->
+  <div class="card">
+    <h2>📋 Todo List</h2>
+    <div id="status-bar"></div>
+    <ul id="todo-list">
+      <li class="empty-state"><span>Click "Load Todos" to fetch from backend</span></li>
+    </ul>
+    <button class="load-btn" onclick="fetchTodos()">🔄 Load Todos from Backend API</button>
+  </div>
+
+</div>
+
+<script>
+  const BACKEND = 'http://localhost:4000';
+
+  function showStatus(msg, isError = false) {
+    const bar = document.getElementById('status-bar');
+    bar.textContent = msg;
+    bar.style.display = 'block';
+    bar.style.background = isError ? 'rgba(239,83,80,0.1)' : 'rgba(79,195,247,0.1)';
+    bar.style.borderColor = isError ? 'rgba(239,83,80,0.4)' : 'rgba(79,195,247,0.3)';
+    bar.style.color = isError ? '#ef5350' : '#4fc3f7';
+    setTimeout(() => bar.style.display = 'none', 4000);
+  }
+
+  function renderTodos(todos) {
+    const ul = document.getElementById('todo-list');
+    if (!todos.length) {
+      ul.innerHTML = '<li class="empty-state"><span>No todos found.</span></li>';
+      return;
+    }
+    ul.innerHTML = todos.map(t => `
+      <li>
+        <span>✅ ${t.task}<span class="meta">#${t.id}</span></span>
+        <button class="danger" onclick="deleteTodo(${t.id})">🗑 Delete</button>
+      </li>
+    `).join('');
+  }
+
+  async function fetchTodos() {
+    showStatus('Loading todos from backend...');
+    try {
+      const res = await fetch(`${BACKEND}/todos`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      renderTodos(data);
+      showStatus(`✅ Loaded ${data.length} todo(s) from backend`);
+    } catch (e) {
+      showStatus(`❌ Could not connect to backend: ${e.message}`, true);
+    }
+  }
+
+  async function addTodo() {
+    const input = document.getElementById('new-todo');
+    const task = input.value.trim();
+    if (!task) return;
+    try {
+      const res = await fetch(`${BACKEND}/todos`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ task })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      input.value = '';
+      showStatus('✅ Todo added!');
+      fetchTodos();
+    } catch (e) {
+      showStatus(`❌ Failed to add: ${e.message}`, true);
+    }
+  }
+
+  async function deleteTodo(id) {
+    try {
+      await fetch(`${BACKEND}/todos/${id}`, { method: 'DELETE' });
+      showStatus('🗑 Todo deleted');
+      fetchTodos();
+    } catch (e) {
+      showStatus(`❌ Failed to delete: ${e.message}`, true);
+    }
+  }
+
+  document.getElementById('new-todo').addEventListener('keypress', e => {
+    if (e.key === 'Enter') addTodo();
+  });
+</script>
+
+</body>
+</html>
